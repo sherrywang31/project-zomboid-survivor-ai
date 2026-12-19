@@ -2,6 +2,8 @@
 
 **v0.3.0 · Live survivor panel**
 
+Gameplay development is paused for a local AI feasibility study. See the [project context](docs/README.md), [retrospective](docs/evolution.md), [decision log](docs/decisions.md) and [progress plan](docs/progress.md).
+
 Press **F7** once in a single-player world. The survivor chooses a nearby destination, walks there and checks the actual arrival tile. It then chooses again from that tile and stops after the second arrival. Move manually to interrupt either walk.
 
 The lower-left panel shows the current action, target, reason and player tile. Health measures remaining health. Higher hunger, thirst and fatigue values indicate greater need. The clock shows in-game time. Elapsed time starts at the latest activation and keeps advancing after a stop.
@@ -26,6 +28,6 @@ Only one walk can run at a time. Arrival requires a completion callback, release
 
 ## Development
 
-Run `lua test_walk.lua` from the repository root with Lua 5.2 or newer. These use mocks for both Lua layouts. The live tests cover Build 42.23.0 only. Keep the two Lua layouts identical and use the [run template](docs/run-template.md) for live tests.
+Run `lua test_walk.lua` and `lua test_panel.lua` from the repository root with Lua 5.2 or newer. These use mocks for both Lua layouts. The live tests cover Build 42.23.0 only. Keep the two Lua layouts identical and use the [run template](docs/run-template.md) for live tests.
 
-Next, verify sightings with zombies enabled and use them to interrupt unsafe routes. Later work includes food, water and rest. The first survival target is 24 elapsed in-game hours with zombies enabled, without manual steering, respawns or supplied resources.
+The next experiment compares the quality and speed of local decisions with zero paid inference. The first survival target remains 24 elapsed in-game hours with zombies enabled, without manual steering, respawns or supplied resources.
