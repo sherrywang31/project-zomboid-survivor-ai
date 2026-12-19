@@ -55,6 +55,7 @@ for _,dir in ipairs({"DayOneWalk/", "DayOneWalk/42/"}) do
         print=function(s) logs[#logs+1]=s end,
         require=function(name) assert(name=="TimedActions/ISTimedActionQueue" or name=="TimedActions/WalkToTimedAction") end,
         Events={OnKeyPressed={Add=function(fn) press=fn end},OnTick={Add=function(fn) tick=fn end}},
+        getGameTime=function() return {getWorldAgeHours=function() return 23.95 end} end,
         Keyboard={KEY_F7=65},getPlayer=function() return player end,
         isClient=function() return client end,isServer=function() return false end,
         getCell=function() return {getGridSquare=function(_,x,y,z) return square(x,y,z) end} end,
@@ -67,7 +68,7 @@ for _,dir in ipairs({"DayOneWalk/", "DayOneWalk/42/"}) do
         }
     },{__index=_G})
     assert(loadfile(dir.."media/lua/client/DayOneWalk.lua","t",env))()
-    assert(has("0.2.0-r2] LOADED"))
+    assert(has("0.3.0-r1] LOADED"))
     local function start() press(65) ticks(6) end
     client=true press(65) client=false press(64)
     assert(#actions==0)
@@ -75,8 +76,10 @@ for _,dir in ipairs({"DayOneWalk/", "DayOneWalk/42/"}) do
     assert(#actions==1 and has("reason=barrier") and queue[1].sq:getX()==15)
     arrive()
     assert(#actions==2 and queue[1].sq:getX()==20 and has("from=15,20,0"))
+    assert(env.DayOneWalkStatus.target=="20,20,0" and env.DayOneWalkStatus.phase:find("Walk 2"))
     actions[1].complete()
     arrive()
+    assert(env.DayOneWalkStatus.phase=="Complete" and not env.DayOneWalkStatus.target)
     ticks(100)
     assert(#actions==2 and has("two-arrivals") and has("unchanged=true queued=false"))
     start() -- a new run must work after a stale engine movement flag
@@ -97,7 +100,7 @@ for _,dir in ipairs({"DayOneWalk/", "DayOneWalk/42/"}) do
     end
     assert(has("retry-exhausted") and actions[2].sq:getY()==25)
     reset() start() player.manual=true tick()
-    assert(actions[1].stopped and has("takeover"))
+    assert(actions[1].stopped and has("takeover") and env.DayOneWalkStatus.reason=="Manual control")
     queue={} actions[1].complete() ticks(100)
     assert(#actions==1)
     reset() start() player.dead=true tick()

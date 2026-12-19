@@ -2,13 +2,23 @@
 require "TimedActions/ISTimedActionQueue"
 require "TimedActions/WalkToTimedAction"
 
-local VERSION = "0.2.0-r2"
+local VERSION = "0.3.0-r1"
 local DISTANCE, SETTLE, LIMIT = 5, 15, 1800
 local directions = {
     {0, -1, "-Y"}, {1, 0, "+X"}, {0, 1, "+Y"}, {-1, 0, "-X"}
 }
 local run, idleCheck
 local serial = 0
+DayOneWalkStatus = {phase="Ready", reason="Press F7 to choose two walks"}
+local status = DayOneWalkStatus
+local stops = {
+    ["two-arrivals"]="Both destinations reached", takeover="Manual control",
+    death="Survivor died", unavailable="Player unavailable",
+    ["no-clear-route"]="No clear visible path", ["not-idle"]="Player is moving or busy",
+    timeout="Walk timed out", interrupted="Action interrupted",
+    ["other-action"]="Another action started", ["off-target"]="Stopped off target",
+    ["retry-exhausted"]="Alternative route failed"
+}
 
 local function log(message)
     print("[DayOneWalk " .. VERSION .. "] " .. message)
@@ -26,6 +36,9 @@ end
 local function finish(reason)
     local r = run
     run = nil -- invalidate callbacks before asking the game to stop
+    status.phase = r.done == 2 and "Complete" or "Stopped"
+    status.reason = stops[reason] or reason
+    status.target = nil
     local a = r.action
     if a and ISTimedActionQueue.hasAction(a) and a.action then
         a:forceStop()
@@ -52,6 +65,8 @@ end
 local function completed(id)
     if run and run.id == id then
         run.complete = true
+        status.phase = "Checking arrival"
+        status.reason = "Waiting for a stable position"
         log("COMPLETE id=" .. id)
     end
 end
@@ -60,7 +75,7 @@ local function choose(r)
     local p = r.p
     local from = p:getCurrentSquare()
     if not from or busy(p) then return finish("unavailable") end
-    local target, direction
+    local target, direction, rejected
     for _,dir in ipairs(directions) do
         local candidate, reason = corridor(p, from, dir)
         if candidate and r.visited[coords(candidate)] then
@@ -69,12 +84,16 @@ local function choose(r)
             target, direction = candidate, dir[3]
             break
         end
+        rejected = rejected or (dir[3] .. " " .. reason)
         log("SKIP leg=" .. (r.done+1) .. " direction=" .. dir[3] .. " reason=" .. reason)
     end
     if not target then return finish("no-clear-route") end
 
     serial = serial + 1
     r.id, r.target = serial, coords(target)
+    status.phase = "Walk " .. (r.done+1) .. " of 2   " .. direction
+    status.target = r.target
+    status.reason = rejected and (rejected .. " / " .. direction .. " clear") or "First clear visible path"
     r.visited[r.target] = true
     r.ticks, r.still = 0, 0
     r.moved, r.complete = false, false
@@ -94,6 +113,8 @@ local function start(key)
         or p:pressedMovement(false) or busy(p) or not p:getCurrentSquare() then
         return log("IGNORED player-unavailable")
     end
+    status.phase, status.reason = "Starting", "Checking for movement"
+    status.started = getGameTime():getWorldAgeHours()
     idleCheck = nil
     run = {p=p, done=0, retried=false, visited={}}
     run.visited[coords(p:getCurrentSquare())] = true

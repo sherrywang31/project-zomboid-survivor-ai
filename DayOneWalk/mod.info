@@ -1,3 +1,3 @@
-name=Project Zomboid Survivor AI (Movement Test)
+name=Project Zomboid Survivor AI (Survivor Panel)
 id=DayOneWalk
-description=v0.2.0. Disposable solo saves only. F7 chooses two walks. Move manually to interrupt.
+description=v0.3.0. Disposable solo saves only. F7 chooses two walks. Move manually to interrupt.
