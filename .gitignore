@@ -1,0 +1,11 @@
+.DS_Store
+*.log
+*.zip
+*.db
+*.ini
+console*.txt
+logs/
+Saves/
+captures/
+evidence/
+work/
