@@ -1,0 +1,3 @@
+name=Day One Walk Test
+id=DayOneWalk
+description=Use only in a disposable solo save. F7 requests one walk east along the map X axis. Watch console.txt for results.
